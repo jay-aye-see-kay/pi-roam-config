@@ -1,0 +1,5 @@
+base:
+  - ./base.yaml
+cpus: 2
+memory: 4GiB
+disk: 32GiB
