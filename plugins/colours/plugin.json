@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "local.colours",
+	"version": "0.1.0",
+	"title": "Logo colours",
+	"description": "Gives this Pi's logo and browser tab icon colours of their own, to tell it from other Pis."
+}
