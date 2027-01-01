@@ -1,5 +1,10 @@
 base:
   - ./base.yaml
-cpus: 4
-memory: 6GiB
-disk: 80GiB
+cpus: 8
+memory: 32GiB
+# Docker's images and the Nix store are on this one
+disk: 100GiB
+additionalDisks:
+  - name: exec-debian-data
+    format: true
+    fsType: ext4

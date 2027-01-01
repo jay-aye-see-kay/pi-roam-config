@@ -1,5 +1,9 @@
 base:
   - ./base.yaml
-cpus: 2
-memory: 4GiB
+cpus: 4
+memory: 8GiB
 disk: 32GiB
+additionalDisks:
+  - name: agent-plane-data
+    format: true
+    fsType: ext4

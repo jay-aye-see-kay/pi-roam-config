@@ -13,4 +13,10 @@ containerd:
 provision:
   - mode: system
     file:
+      url: ./home.sh
+  - mode: system
+    file:
       url: ./packages.sh
+  - mode: system
+    file:
+      url: ./firewall.sh

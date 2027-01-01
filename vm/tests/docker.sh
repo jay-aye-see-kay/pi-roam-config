@@ -25,7 +25,6 @@ docker exec "$e" bash -c 'mkdir -p /run/sshd && /usr/sbin/sshd'
 test "$(docker exec "$e" grep -c agent-plane-to-exec-debian /home/agent/.ssh/authorized_keys)" = 1
 docker exec "$c" mkdir -p /opt/vm
 docker cp agent-plane "$c:/opt/vm/"
-docker cp ../pi.json "$c:/opt/"
 run() { docker exec -u agent -w /home/agent "$c" env PATH=/home/agent/.local/bin:/usr/bin:/bin "$@"; }
 run /opt/vm/agent-plane/setup.sh
 docker exec -du agent "$c" bash -c 'export PATH=$HOME/.local/bin:$PATH; pi-roam server >/tmp/pi.log 2>&1'

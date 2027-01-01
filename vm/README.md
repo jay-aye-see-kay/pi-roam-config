@@ -1,24 +1,35 @@
 # Local Lima setup
 
-Lima YAML, guest scripts and Make. No host daemon. `agent-plane` runs Pi Roam as the ordinary guest user. `exec-debian` is plain Debian reachable with `ssh exec-debian` from agent-plane. Both use Debian 13, `vz`, Lima's `user-v2` network and no host mounts. SSH agent forwarding is off. This is resource separation, **not** a policy preventing Pi from working on agent-plane.
+Lima YAML, guest scripts and Make. No host daemon. Both guests use Debian 13, `vz`, Lima's `user-v2` network and no host mounts. SSH agent forwarding is off.
+
+| Guest | For | CPUs | Memory | System disk | Home disk |
+|---|---|---|---|---|---|
+| `agent-plane` | Pi Roam, its conversations and the config checkout | 4 | 8 GiB | 32 GiB | `agent-plane-data`, 50 GiB |
+| `exec-debian` | code, builds, Docker, Nix, mise | 8 | 32 GiB | 100 GiB | `exec-debian-data`, 300 GiB |
+
+Sized for an M1 Max with 64 GiB that does little else. Disks take up space only as they fill, and can grow but not shrink. The home disks outlive their guests; they are not a backup.
 
 Run these commands from `vm/`.
 
-## First run on Apple Silicon (not yet hardware tested)
+## First run
 
-1. Install Lima (`brew install lima`, targeting 2.3.2) and Make. Check `limactl list` first. Reserve the names `agent-plane` and `exec-debian` exclusively for this repo: **make up reuses and configures those names**, including SSH keys. Check that no global Lima overrides enable mounts. Review CPU, RAM and disk in `lima/` before creating machines; defaults total 10 GiB RAM and up to 112 GiB virtual disk. Reduce for smaller Macs. Keep physical disk headroom.
-2. Free localhost port 8799 first. If already running Pi on your Mac, avoid a collision by choosing another unused port in `../pi.json` before setup and use that port in the browser. Do not stop your existing Pi from a session that depends on it.
-3. Run `make up`. `make validate` checks the templates alone. Check `limactl shell agent-plane -- ssh exec-debian hostname` and `limactl shell agent-plane -- systemctl --user status pi-roam`. The first start downloads Node 26.15.1 (checksum verified) and Pi Roam 1.12.0. Lima should forward the guest loopback port to the Mac.
-4. Run `limactl shell agent-plane -- bash -lc '$HOME/.local/bin/pi-roam login --link'` and open the private owner link locally. Don't share the link or service logs. Set up providers in the UI.
-5. In global settings add a machine of type **SSH host**, host `exec-debian`, using this device's own SSH setup. Use the guest username from `limactl shell exec-debian -- id -un` if prompted. Test and compare the key fingerprint with `limactl shell exec-debian -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` before trusting. Set session defaults to `exec-debian`, then verify with `hostname` in a fresh session. The registration and default are manual, not written into Pi's internal database.
+1. `brew install lima`. Check that `limactl list` has no other `agent-plane` or `exec-debian` (`make up` reuses guests with those names) and that nothing listens on localhost port 8799.
+2. `make up`.
+3. `make github-login` and paste a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for all repositories, with read and write access to Contents, Issues and Pull requests, and read access to Actions. Agents on both guests then act as you on GitHub. Run it again when the token expires.
+4. `make login` and open the private owner link. It works once; don't share it. Set up model providers in the UI.
+5. In global settings add a machine of type **SSH host**, host `exec-debian`, using this device's own SSH setup. Compare the key fingerprint with `limactl shell exec-debian -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` before trusting it. Set session defaults to `exec-debian`.
 
 ## Changes
 
-- `make status`, `make down`, `make up`. Existing guests retain their disks. Lima embeds provisioning scripts at creation; editing the YAML or `lima/packages.sh` does not reconcile existing instances. `limactl edit` is available for supported changes.
-- `make connect` provisions SSH using public keys only. The private key stays on agent-plane. Reconnecting refreshes the trusted host key via Lima. After rebuilding agent-plane, remove its obsolete public key from exec-debian if retaining that guest.
-- `make configure` copies the tracked agent-plane scripts, service and **replaces** the guest's default pi.json. Edit `../pi.json` here, not the installed copy. Restart after changes: `limactl shell agent-plane -- systemctl --user restart pi-roam`. No automatic Git pulls. Keep credentials and conversation data out of this repo.
-- AgentsView is deferred until a release with the Pi Roam provider. Run it as the same user on agent-plane; Pi stores sessions under `~/.local/share/pi/pis/default/workers/`. No exporter needed.
+- `make configure` runs each guest's `setup.sh` again: tools on exec-debian; Node, Roam's version and its service on agent-plane. It never touches an existing config checkout. Restart after a change to the service or version: `limactl shell agent-plane -- systemctl --user restart pi-roam`.
+- `lima/` is read when a guest is created. To apply changes there, rebuild: `limactl delete --force <guest>`, then `make up`. Home folders are kept; on exec-debian Docker's images and the Nix store are not.
+- `make connect` sets up SSH from agent-plane to exec-debian, using public keys only. The private key stays on agent-plane.
+- `make up`, `make down`, `make status`.
+
+## Network
+
+`lima/firewall.sh` keeps the guests off the Mac and its private networks, including Tailscale. The internet and the other guest stay reachable. Agents have sudo and could remove it, so it stops accidents only.
 
 ## Test without Lima
 
-`make test` uses two disposable Debian 13 Docker containers, no bind mounts or published ports. It installs packages, repeats provisioning and SSH setup, checks key deduplication, starts Pi in the foreground as a non-root user, fetches the UI, checks config and runs a remote command. It removes the containers and network on exit. Requires internet access. Does not simulate launch at boot, systemd, Lima DNS/forwarding, the Pi UI trust step or model calls.
+`make test` uses two disposable Debian 13 Docker containers, no bind mounts or published ports. It installs packages, repeats provisioning and SSH setup, clones the config from GitHub, starts Pi in the foreground as a non-root user, fetches the UI, checks config and runs a remote command. Does not cover systemd, the disks, the firewall, exec-debian's tools, the Pi UI or model calls.
