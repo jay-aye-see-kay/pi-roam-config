@@ -12,6 +12,7 @@ apt install -y -q --no-install-recommends \
   build-essential cmake pkg-config python3-venv \
   docker.io docker-cli docker-buildx docker-compose \
   nix-setup-systemd mise \
+  chromium chromium-sandbox fonts-liberation \
   fd-find file gh less rsync shellcheck sqlite3 tmux unzip zip
 
 printf 'experimental-features = nix-command flakes\ntrusted-users = root %s\n' "$user" |
