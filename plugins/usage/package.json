@@ -1,0 +1,19 @@
+{
+	"name": "local-usage",
+	"version": "0.4.3",
+	"type": "module",
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.10.0"
+	},
+	"scripts": {
+		"format": "biome check --write .",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --test --test-timeout=10000 \"test/*.test.ts\""
+	}
+}

@@ -1,0 +1,124 @@
+/* On the rail's grid: its text starts where the rows' icons do. A row's height of space sets it apart from the list. */
+.row {
+	display: block;
+	inline-size: 100%;
+	margin: var(--semantic-dimension-size-medium) 0 0;
+	padding-block: var(--semantic-dimension-space-padding-small);
+	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.row[aria-expanded="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+@media (hover: hover) {
+	.row:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.row:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+.bars {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-small);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.bar {
+	position: relative;
+}
+
+/* How far through the window now is: taller than the bar, with a gap around it so it reads on the fill too. */
+.now {
+	position: absolute;
+	inset-block: -3px;
+	inline-size: 2px;
+	margin-inline-start: -1px;
+	background: var(--semantic-color-text-primary);
+	box-shadow: 0 0 0 1px var(--semantic-color-background-canvas);
+}
+
+.resets,
+.used {
+	text-align: end;
+}
+
+/* The popover's: every login in one grid, so that all bars line up. */
+.detailed {
+	grid-template-columns: fit-content(8rem) minmax(0, 1fr) auto auto;
+}
+
+.detailed .name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.used {
+	color: var(--semantic-color-text-primary);
+}
+
+.heading,
+.wide {
+	grid-column: 1 / -1;
+	white-space: normal;
+}
+
+.heading {
+	margin: 0;
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	font-weight: 600;
+}
+
+.heading:not(:first-child) {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+/* At the rail's bottom, over what scrolls. Pi Roam has no slot there, so this leans on its rail's own markup (the
+ * `data-coding-*` marks): where a Pi Roam update changes that, the row just stands below Archive again. */
+[data-coding-rail-scroll]:has(.row) {
+	display: flex;
+	flex-direction: column;
+	/* What the focus scrolls into view stops above the row. */
+	scroll-padding-block-end: 5rem;
+}
+
+/* Everything between the scroller and the row's section fills the height there is. */
+[data-coding-rail-scroll] > :has(.row),
+[data-coding-rail]:has(.row),
+[data-coding-browse]:has(.row) {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+}
+
+[data-coding-browse] > [data-coding-section]:has(> .row) {
+	position: sticky;
+	inset-block-end: 0;
+	/* Over the scroller's own fade. */
+	z-index: calc(var(--semantic-number-layer-overlay) + 1);
+	margin-block-start: auto;
+	padding-block: var(--semantic-dimension-space-padding-large) var(--semantic-dimension-space-padding-small);
+	background: linear-gradient(
+		to bottom,
+		transparent,
+		var(--semantic-color-background-canvas) var(--semantic-dimension-space-padding-large)
+	);
+}
+
+[data-coding-browse] > [data-coding-section] > .row {
+	margin-block-start: 0;
+}

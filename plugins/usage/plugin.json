@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "local.usage",
+	"version": "0.4.3",
+	"title": "Subscription usage",
+	"description": "How much of the Claude and OpenCode Go subscriptions is used: two bars at the sidebar's bottom that open to every window.",
+	"requires": ["pi.providers"]
+}

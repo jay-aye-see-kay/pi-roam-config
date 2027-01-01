@@ -1,0 +1,24 @@
+.popup {
+	width: min(19rem, 85vw);
+	max-height: 75vh;
+	overflow-y: auto;
+}
+
+/* It takes the focus only so that the popup opens at its top. */
+.popup:focus-visible {
+	outline: none;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
