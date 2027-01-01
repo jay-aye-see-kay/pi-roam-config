@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "local.notify",
+	"version": "0.1.0",
+	"title": "Notifications",
+	"description": "Push notifications on your phone or desktop when a session answers, fails or asks you something while you aren't looking.",
+	"requires": ["pi.sessions", "pi.preferences"]
+}
